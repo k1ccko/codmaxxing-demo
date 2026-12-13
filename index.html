@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <title>codmaxxing — гайд на айти</title>
+    <style>html{background:#000}html[data-blister] main:not(.blister){display:none}#loader{z-index:1;pointer-events:none;background:#000;place-items:center;display:grid;position:fixed;inset:0}#loader[hidden]{display:none}#loader img{animation:1s linear infinite spin-pill}#loader.preview{z-index:100;pointer-events:auto}#loader.preview:not(.playing) img{visibility:hidden;animation:none}#loader.preview.playing img{animation:2s linear forwards spin-pill}#loader.preview:not([hidden]):not(.leaving)~main{visibility:hidden}html:has(#loader.preview:not([hidden])){overflow:hidden}#loader.leaving{opacity:0;transition:opacity .16s ease-out}@keyframes spin-pill{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){#loader img,#loader.preview.playing img{animation:none}#loader.leaving{transition:none}}</style>
+    <script type="module" crossorigin src="/codmaxxing-demo/assets/index-DOt9zqKc.js"></script>
+    <link rel="stylesheet" crossorigin href="/codmaxxing-demo/assets/index-Dcw3xA_d.css">
+  </head>
+  <body>
+    <div id="loader" aria-hidden="true" hidden>
+      <img src="/codmaxxing-demo/images/cmx-pill.jpg" width="156" height="156" alt="">
+    </div>
+    <script>
+      // Start before the app module so a slow module download can show the loader.
+      (() => {
+        if (new URLSearchParams(location.search).get('preview') === 'blister') {
+          document.documentElement.dataset.blister = ''
+          return
+        }
+        const loader = document.getElementById('loader')
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+        const screenReady = new Promise(resolve =>
+          document.addEventListener('screen-ready', resolve, { once: true })
+        )
+        const pillReady = loader.querySelector('img').decode()
+        let finished = false
+
+        function dismiss() {
+          if (finished) return
+          finished = true
+          clearTimeout(failsafe)
+          if (loader.hidden) return
+          loader.classList.add('leaving')
+          setTimeout(() => { loader.hidden = true }, 160)
+        }
+
+        const failsafe = setTimeout(dismiss, 10000)
+        {
+          loader.classList.add('preview')
+          loader.hidden = false
+          const rotation = pillReady.then(() => {
+            if (finished) return
+            loader.classList.add('playing')
+            const [spin] = loader.querySelector('img').getAnimations()
+            return Promise.all([wait(2000), spin?.finished.catch(() => {})])
+          })
+          Promise.all([screenReady, rotation]).then(dismiss, dismiss)
+          return
+        }
+
+      })()
+    </script>
+    <main>
+      <header>
+        <img src="/codmaxxing-demo/images/cmx-pill.jpg" width="156" height="156" alt="">
+        <h1>codmaxxing</h1>
+        <p>гайд на айти</p>
+      </header>
+      <section class="intro"><h2></h2><p></p></section>
+      <section class="directions" aria-label="четыре направления"></section>
+      <div class="signature"><p class="motto"></p><p class="credit"></p></div>
+      <div class="subscription" hidden>
+        <p>1 800 рублей в месяц</p>
+        <button type="button" aria-disabled="true">вступить ↗</button>
+      </div>
+    </main>
+  </body>
+</html>
